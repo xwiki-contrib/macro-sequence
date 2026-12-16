@@ -284,12 +284,17 @@ note over Alice, Bob: This is displayed over Bob and Alice.
     <property>
       <code>{{velocity}}
 {{html}}
-#set ($style = $xcontext.macro.params.style)
-#if ("$!style" == "")
-  #set ($type = "default")
+## Only accept the style names known by the drawing service, falling back to its default style otherwise.
+#set ($allowedStyles = ['default', 'earth', 'magazine', 'modern-blue', 'mscgen', 'napkin', 'omegapple', 'patent',
+  'qsd', 'rose', 'roundgreen'])
+#set ($style = "$!xcontext.macro.params.style")
+#if (!$allowedStyles.contains($style))
+  #set ($style = 'default')
 #end
-&lt;div class=wsd wsd_style="$style"&gt;&lt;pre&gt;
-$xcontext.macro.content
+## The diagram text is displayed as is: escape it as XML, and its curly brackets too since the output is wiki syntax.
+#set ($escapedContent = $escapetool.xml($xcontext.macro.content).replace('{', '&amp;#123;'))
+&lt;div class="wsd" wsd_style="$escapetool.xml($style)"&gt;&lt;pre&gt;
+$escapedContent
 &lt;/pre&gt;&lt;/div&gt;&lt;script type="text/javascript" src="https://www.websequencediagrams.com/service.js"&gt;&lt;/script&gt;
 {{/html}}
 {{/velocity}}</code>
@@ -380,9 +385,11 @@ $xcontext.macro.content
 
 * default
 * earth
+* magazine
 * modern-blue
 * mscgen
 * omegapple
+* patent
 * qsd
 * rose
 * roundgreen
